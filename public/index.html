@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Hijab Live — كوّيذ حجاب تفاعلي</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div class="ambient"></div>
+
+  <main class="app-shell">
+    <section id="join-view" class="screen active">
+      <div class="hero-card glass">
+        <div class="brand-mark">✦</div>
+        <p class="eyebrow">Richtig oder Falsch?</p>
+        <h1>Hijab Live</h1>
+
+        <form id="join-form">
+          <label>رمز الجلسة
+            <input id="session-code" maxlength="8" class="code-input" placeholder="مثال: HIJAB" required autocomplete="off">
+          </label>
+          <label>اسم الطالبة
+            <input id="player-name" maxlength="24" placeholder="اكتبي اسمك" required autocomplete="name">
+          </label>
+
+          <div class="avatar-section">
+            <div class="avatar-preview-wrap"><div id="avatar-preview" class="avatar-preview"></div></div>
+            <div class="avatar-pickers">
+              <div><span class="picker-label">اختاري الحجاب</span><div id="hijab-options" class="picker-row"></div></div>
+              <div><span class="picker-label">اختاري اللون</span><div id="color-options" class="picker-row"></div></div>
+            </div>
+          </div>
+
+          <button class="primary-button" type="submit"><span>انضمّي إلى اللعبة</span><b>→</b></button>
+          <p id="join-error" class="error" role="alert"></p>
+        </form>
+      </div>
+    </section>
+
+    <section id="lobby-view" class="screen">
+      <div class="lobby-card glass">
+        <div class="tiny-brand">✦ Hijab Live</div>
+        <div id="me-avatar" class="me-avatar"></div>
+        <h2 id="welcome-name">أهلًا بكِ</h2>
+        <p class="waiting"><span class="pulse-dot"></span> أنتِ جاهزة — ننتظر بدء المشرف</p>
+        <div id="lobby-team" class="lobby-team"></div>
+        <button id="leave-button" class="ghost-button" type="button">الخروج من اللعبة</button>
+      </div>
+    </section>
+
+    <section id="game-view" class="screen">
+      <header class="game-header">
+        <div class="brand-mini">✦ Hijab Live</div>
+        <div class="question-progress"><b id="question-number">1</b><span>/</span><b id="question-total">20</b></div>
+        <div class="score-chip">نقاطي <b id="my-score">0</b></div>
+      </header>
+      <div class="timer-wrap"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34"></circle><circle id="timer-ring" cx="40" cy="40" r="34"></circle></svg><span id="timer-text">60</span></div>
+      <div id="question-card" class="question-card glass">
+        <div id="question-image-wrap" class="question-image-wrap"><img id="question-image" alt="" draggable="false"></div>
+        <div id="answer-options" class="answer-options">
+          <button class="answer-option answer-true" data-answer="richtig"><span class="answer-symbol">✓</span><b>Richtig</b></button>
+          <button class="answer-option answer-false" data-answer="falsch"><span class="answer-symbol">×</span><b>Falsch</b></button>
+        </div>
+        <div id="answer-feedback" class="answer-feedback" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="leaderboard-view" class="screen">
+      <div class="leaderboard-card glass">
+        <p class="eyebrow">الترتيب الآن</p>
+        <h2 id="leaderboard-title">المتصدرات</h2>
+        <div id="leaderboard-list" class="leaderboard-list"></div>
+      </div>
+    </section>
+
+    <section id="finished-view" class="screen">
+      <div class="finished-card glass">
+        <div class="podium-crown">🏆</div>
+        <p class="eyebrow">انتهت الجولة</p>
+        <h2>المجموعات الفائزة</h2>
+        <div id="team-podium" class="team-podium"></div>
+        <h3>لوحة الطالبات</h3>
+        <div id="player-podium" class="player-podium"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

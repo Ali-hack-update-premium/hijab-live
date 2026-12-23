@@ -1,0 +1,39 @@
+(() => {'use strict';
+const API=window.HIJAB_API||'';
+const state={code:'',token:'',avatar:{hijab:'lavender',color:'#d8b4fe'},name:'',player:null,session:null,questionStarted:0,answered:false};
+const $=(id)=>document.getElementById(id);
+const screenNames=['join','lobby','game','leaderboard','finished'];
+const answers={richtig:'✓ Richtig',falsch:'× Falsch'};
+const hijabs=[['lavender','🧕🏻'],['pink','🧕🏼'],['violet','🧕🏽'],['rose','🧕🏾']];
+const colors=['#d8b4fe','#f9a8d4','#c4b5fd','#fda4af','#93c5fd','#86efac'];
+
+function show(name){screenNames.forEach(n=>$(`${n}-view`).classList.toggle('active',n===name));}
+function avatarSvg(a={}){const c=a.color||'#d8b4fe';return `<svg viewBox="0 0 180 180" aria-hidden="true"><circle cx="90" cy="90" r="82" fill="${c}" opacity=".28"/><circle cx="90" cy="76" r="42" fill="#f2c7a5"/><path d="M45 78C48 24 132 24 135 78c-9-17-27-27-45-27S54 61 45 78Z" fill="${c}"/><path d="M32 151c8-47 45-67 58-67s50 20 58 67Z" fill="#fff"/><circle cx="76" cy="79" r="4" fill="#352446"/><circle cx="104" cy="79" r="4" fill="#352446"/><path d="M79 100c7 6 15 6 22 0" fill="none" stroke="#b36a73" stroke-width="4" stroke-linecap="round"/></svg>`}
+function renderAvatar(){ $('avatar-preview').innerHTML=avatarSvg(state.avatar); $('me-avatar').innerHTML=avatarSvg(state.avatar); }
+function buildPickers(){
+ $('hijab-options').innerHTML='';
+ hijabs.forEach(([id,emoji])=>{const b=document.createElement('button');b.type='button';b.className='avatar-chip'+(state.avatar.hijab===id?' active':'');b.textContent=emoji;b.onclick=()=>{state.avatar.hijab=id;buildPickers();renderAvatar()};$('hijab-options').append(b)});
+ $('color-options').innerHTML='';
+ colors.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='avatar-chip color-chip'+(state.avatar.color===c?' active':'');b.style.background=c;b.setAttribute('aria-label',c);b.onclick=()=>{state.avatar.color=c;buildPickers();renderAvatar()};$('color-options').append(b)});
+}
+async function api(path,options={}){const r=await fetch(API+path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'حدث خطأ في الاتصال');return d}
+
+buildPickers();renderAvatar();
+$('join-form').addEventListener('submit',async e=>{e.preventDefault();const code=$('session-code').value.trim().toUpper;const name=$('player-name').value.trim();$('join-error').textContent='';try{const d=await api('/api/hijab/join',{method:'POST',body:JSON.stringify({code,name,avatar:state.avatar})});state.code=code;state.token=d.token;state.name=name;state.player=d.player;localStorage.setItem('hijab-live',JSON.stringify({code,token:d.token,name,avatar:state.avatar}));$('welcome-name').textContent=`أهلًا بكِ، ${name}`;$('lobby-team').textContent=d.group?`المجموعة: ${d.group.name}`:'بانتظار تصنيفك في مجموعة';show('lobby');startPolling()}catch(err){$('join-error').textContent=err.message}});
+$('leave-button').onclick=async()=>{try{await api('/api/hijab/leave',{method:'POST',body:JSON.stringify({code:state.code,token:state.token})})}catch{}localStorage.removeItem('hijab-live');location.reload()};
+
+document.querySelectorAll('.answer-option').forEach(btn=>btn.onclick=async()=>{if(state.answered)return;state.answered=true;document.querySelectorAll('.answer-option').forEach(b=>b.classList.remove('selected','wrong','correct'));btn.classList.add('selected');try{const d=await api('/api/hijab/answer',{method:'POST',body:JSON.stringify({code:state.code,token:state.token,answer:btn.dataset.answer})});$('answer-feedback').textContent=d.correct?'إجابة صحيحة ✨':'تم استلام الإجابة';if(d.correct)btn.classList.add('correct');else btn.classList.add('wrong')}catch(err){$('answer-feedback').textContent=err.message;state.answered=false}});
+
+let pollTimer=null;
+async function poll(){if(!state.code||!state.token)return;try{const d=await api('/api/hijab/state?code='+encodeURIComponent(state.code)+'&token='+encodeURIComponent(state.token));renderSession(d)}catch(err){console.warn(err)}}
+function startPolling(){clearInterval(pollTimer);poll();pollTimer=setInterval(poll,700)}
+function renderSession(d){state.session=d;state.player=d.me;if(state.player) $('my-score').textContent=Number(state.player.score||0).toLocaleString('ar-SA');if(d.status==='lobby'){show('lobby');return}if(d.status==='finished'){show('finished');renderFinished(d);return}if(d.status==='leaderboard'){show('leaderboard');renderLeaderboard(d);return}show('game');renderQuestion(d)}
+function renderQuestion(d){$('question-number').textContent=d.questionIndex+1;$('question-total').textContent=d.questionTotal||20;$('question-image').src=d.questionImage||'';$('answer-feedback').textContent=d.revealAnswer?`الإجابة الصحيحة: ${d.revealAnswer==='richtig'?answers.richtig:answers.falsch}`:'';document.querySelectorAll('.answer-option').forEach(b=>{b.disabled=d.status==='reveal'||d.status!=='question';b.classList.remove('correct','wrong','selected')});if(d.status==='question'&&!state.answered){$('answer-feedback').textContent='اختاري الإجابة قبل انتهاء الوقت'}else if(d.status==='reveal'){const ok=d.revealAnswer;document.querySelectorAll('.answer-option').forEach(b=>{if(b.dataset.answer===ok)b.classList.add('correct')})}updateTimer(d)}
+function updateTimer(d){if(!d.endsAt)return;const remaining=Math.max(0,Math.ceil((new Date(d.endsAt).getTime()-Date.now())/1000));$('timer-text').textContent=remaining;const pct=Math.max(0,Math.min(1,remaining/(d.timerMs/1000)));$('timer-ring').style.strokeDashoffset=213.63*(1-pct)}
+function renderLeaderboard(d){const list=$('leaderboard-list');list.innerHTML='';(d.players||[]).slice(0,10).forEach((p,i)=>{const r=document.createElement('div');r.className='leaderboard-row';r.innerHTML=`<span class="rank">${i+1}</span><span class="player-name">${escapeHtml(p.name)}</span><span class="points">${Number(p.score||0).toLocaleString('ar-SA')} نقطة</span>`;list.append(r)})}
+function renderFinished(d){confetti();const teams=$('team-podium');teams.innerHTML='';(d.teams||[]).slice(0,3).forEach((t,i)=>{const e=document.createElement('div');e.className=`podium-team rank-${i+1}`;e.innerHTML=`<b>${escapeHtml(t.name)}</b><span>${Number(t.score||0).toLocaleString('ar-SA')} نقطة</span>`;teams.append(e)});const players=$('player-podium');players.innerHTML='';(d.players||[]).slice(0,10).forEach((p,i)=>{const r=document.createElement('div');r.className='player-row';r.innerHTML=`<span class="rank">${i+1}</span><span class="player-name">${escapeHtml(p.name)}${p.groupName?' · '+escapeHtml(p.groupName):''}</span><span class="points">${Number(p.score||0).toLocaleString('ar-SA')}</span>`;players.append(r)})}
+function escapeHtml(v){const d=document.createElement('div');d.textContent=String(v);return d.innerHTML}
+function confetti(){const c=$('confetti'),ctx=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const arr=Array.from({length:160},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,v:2+Math.random()*4,r:Math.random()*6.28,c:['#f472b6','#a78bfa','#f6c768','#86efac'][Math.floor(Math.random()*4)]}));let n=0;function f(){ctx.clearRect(0,0,c.width,c.height);arr.forEach(p=>{p.y+=p.v;p.r+=.04;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.c;ctx.fillRect(-5,-3,10,6);ctx.restore()});if(++n<300)requestAnimationFrame(f);else ctx.clearRect(0,0,c.width,c.height)}f}
+
+(async()=>{const saved=JSON.parse(localStorage.getItem('hijab-live')||'null');if(saved&&saved.code&&saved.token){state.code=saved.code;state.token=saved.token;state.name=saved.name;state.avatar=saved.avatar||state.avatar;renderAvatar();$('welcome-name').textContent=`أهلًا بكِ، ${saved.name}`;show('lobby');startPolling()}})();
+})();
