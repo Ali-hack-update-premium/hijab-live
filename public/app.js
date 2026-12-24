@@ -1,5 +1,5 @@
 (() => {'use strict';
-const API=window.HIJAB_API||'';
+const API=window.HIJAB_API||'https://throbbing-union-55a1.aliitaaat80.workers.dev';
 const state={code:'',token:'',avatar:{hijab:'lavender',color:'#d8b4fe'},name:'',player:null,session:null,questionStarted:0,answered:false};
 const $=(id)=>document.getElementById(id);
 const screenNames=['join','lobby','game','leaderboard','finished'];
