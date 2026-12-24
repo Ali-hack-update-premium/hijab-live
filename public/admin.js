@@ -27,17 +27,8 @@
   }
 
   function setupView() {
-    app.innerHTML = `<section class="panel login"><h1>بدء جلسة جديدة</h1><label>رمز الجلسة</label><input id="new-code" value="HIJAB" maxlength="8"><p class="error" id="setup-error"></p><button class="control" id="create-session">إنشاء وفتح الجلسة</button></section>`;
-    document.getElementById('create-session').onclick = async () => {
-      try {
-        const code = document.getElementById('new-code').value.trim().toUpperCase();
-        await api('/api/hijab/admin/session', { method: 'POST', body: JSON.stringify({ password: session.password, code }) });
-        session.code = code;
-        dashboard();
-      } catch (error) {
-        document.getElementById('setup-error').textContent = error.message;
-      }
-    };
+    session.code = 'HIJAB';
+    dashboard();
   }
 
   function setupJoinQr() {
@@ -64,7 +55,7 @@
   }
 
   async function dashboard() {
-    app.innerHTML = `<div class="admin-top"><h1>لوحة المشرفة</h1><div><b id="session-code-label"></b> <button class="small-btn danger" id="exit-admin">خروج</button></div></div><section class="panel join-qr-panel"><h3>انضمام الطالبات</h3><div class="join-qr-layout"><div id="join-qr" class="join-qr" aria-label="QR code للانضمام"></div><div class="join-url-box"><b>رابط الانضمام</b><code id="join-url"></code><button class="small-btn" id="copy-join-url" type="button">نسخ الرابط</button></div></div></section><div class="stats"><div class="stat"><span>اللاعبات</span><b id="player-count">0</b></div><div class="stat"><span>السؤال</span><b id="question-stat">—</b></div><div class="stat"><span>الحالة</span><b id="status-stat">—</b></div></div><br><div class="admin-grid"><aside class="panel"><h3>المجموعات</h3><div id="teams"></div><button class="small-btn" id="add-team">+ مجموعة</button></aside><aside class="panel"><h3>الطالبات <span id="players-count"></span></h3><div id="players"></div></aside></div><div class="controls" style="margin-top:16px"><button class="control" id="start-game">بدء الكاهوت</button><button class="control" id="next-step">التالي</button><button class="control" id="finish-game">إنهاء النتيجة النهائية</button></div>`;
+    app.innerHTML = `<div class="admin-top"><h1>لوحة المشرفة</h1><div><b id="session-code-label"></b> <button class="small-btn danger" id="exit-admin">خروج</button></div></div><section class="panel join-qr-panel"><h3>انضمام الطالبات</h3><div class="join-qr-layout"><div id="join-qr" class="join-qr" aria-label="QR code للانضمام"></div><div class="join-url-box"><b>رابط الانضمام</b><code id="join-url"></code><button class="small-btn" id="copy-join-url" type="button">نسخ الرابط</button></div></div></section><div class="stats"><div class="stat"><span>اللاعبات</span><b id="player-count">0</b></div><div class="stat"><span>السؤال</span><b id="question-stat">—</b></div><div class="stat"><span>الحالة</span><b id="status-stat">—</b></div></div><br><div class="admin-grid"><aside class="panel"><h3>المجموعات</h3><div id="teams"></div><button class="small-btn" id="add-team">+ مجموعة</button></aside><aside class="panel"><h3>الطالبات <span id="players-count"></span></h3><div id="players"></div></aside></div><div class="controls" style="margin-top:16px"><button class="control" id="start-game">بدء الكاهوت</button><button class="control" id="next-step">التالي</button><button class="control" id="new-session">بدء جلسة جديدة</button><button class="control" id="stop-session">إيقاف الجلسة</button><button class="control" id="finish-game">إنهاء النتيجة النهائية</button></div>`;
 
     document.getElementById('session-code-label').textContent = session.code;
     document.getElementById('exit-admin').onclick = () => location.reload();
@@ -74,6 +65,8 @@
     document.getElementById('start-game').onclick = () => adminAction('/api/hijab/admin/start', {});
     document.getElementById('next-step').onclick = () => adminAction('/api/hijab/admin/next', {});
     document.getElementById('finish-game').onclick = () => adminAction('/api/hijab/admin/finish', {});
+    document.getElementById('new-session').onclick = () => adminAction('/api/hijab/admin/reset', {});
+    document.getElementById('stop-session').onclick = () => adminAction('/api/hijab/admin/stop', {});
 
     pollAdmin();
     setInterval(pollAdmin, 1500);

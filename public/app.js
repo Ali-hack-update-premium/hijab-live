@@ -1,6 +1,6 @@
 (() => {'use strict';
 const API=window.HIJAB_API||'https://throbbing-union-55a1.aliitaaat80.workers.dev';
-const state={code:'',token:'',avatar:{hijab:'lavender',color:'#d8b4fe'},name:'',player:null,session:null,questionStarted:0,answered:false};
+const state={code:'HIJAB',token:'',avatar:{hijab:'lavender',color:'#d8b4fe'},name:'',player:null,session:null,questionStarted:0,answered:false};
 const $=(id)=>document.getElementById(id);
 const screenNames=['join','lobby','game','leaderboard','finished'];
 const answers={richtig:'✓ Richtig',falsch:'× Falsch'};
@@ -19,7 +19,7 @@ function buildPickers(){
 async function api(path,options={}){const r=await fetch(API+path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'حدث خطأ في الاتصال');return d}
 
 buildPickers();renderAvatar();
-$('join-form').addEventListener('submit',async e=>{e.preventDefault();const code=$('session-code').value.trim().toUpper;const name=$('player-name').value.trim();$('join-error').textContent='';try{const d=await api('/api/hijab/join',{method:'POST',body:JSON.stringify({code,name,avatar:state.avatar})});state.code=code;state.token=d.token;state.name=name;state.player=d.player;localStorage.setItem('hijab-live',JSON.stringify({code,token:d.token,name,avatar:state.avatar}));$('welcome-name').textContent=`أهلًا بكِ، ${name}`;$('lobby-team').textContent=d.group?`المجموعة: ${d.group.name}`:'بانتظار تصنيفك في مجموعة';show('lobby');startPolling()}catch(err){$('join-error').textContent=err.message}});
+$('join-form').addEventListener('submit',async e=>{e.preventDefault();const code=('HIJAB').trim().toUpperCase();const name=$('player-name').value.trim();$('join-error').textContent='';try{const d=await api('/api/hijab/join',{method:'POST',body:JSON.stringify({code,name,avatar:state.avatar})});state.code=code;state.token=d.token;state.name=name;state.player=d.player;localStorage.setItem('hijab-live',JSON.stringify({code,token:d.token,name,avatar:state.avatar}));$('welcome-name').textContent=`أهلًا بكِ، ${name}`;$('lobby-team').textContent=d.group?`المجموعة: ${d.group.name}`:'بانتظار تصنيفك في مجموعة';show('lobby');startPolling()}catch(err){$('join-error').textContent=err.message}});
 $('leave-button').onclick=async()=>{try{await api('/api/hijab/leave',{method:'POST',body:JSON.stringify({code:state.code,token:state.token})})}catch{}localStorage.removeItem('hijab-live');location.reload()};
 
 document.querySelectorAll('.answer-option').forEach(btn=>btn.onclick=async()=>{if(state.answered)return;state.answered=true;document.querySelectorAll('.answer-option').forEach(b=>b.classList.remove('selected','wrong','correct'));btn.classList.add('selected');try{const d=await api('/api/hijab/answer',{method:'POST',body:JSON.stringify({code:state.code,token:state.token,answer:btn.dataset.answer})});$('answer-feedback').textContent=d.correct?'إجابة صحيحة ✨':'تم استلام الإجابة';if(d.correct)btn.classList.add('correct');else btn.classList.add('wrong')}catch(err){$('answer-feedback').textContent=err.message;state.answered=false}});
