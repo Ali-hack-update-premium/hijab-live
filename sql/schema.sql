@@ -13,6 +13,7 @@ create table if not exists hijab_players (
   name text not null,
   name_key text not null,
   avatar jsonb not null default '{}'::jsonb,
+  token text,
   group_id uuid references hijab_groups(id) on delete set null,
   score bigint not null default 0,
   connected boolean not null default true,
@@ -45,7 +46,13 @@ create table if not exists hijab_answers (
 );
 
 create index if not exists hijab_players_session_idx on hijab_players(session_code);
+alter table hijab_players add column if not exists token text;
+
 create index if not exists hijab_answers_session_question_idx on hijab_answers(session_code, question_index);
+
+grant usage on schema public to anon, authenticated, service_role;
+grant all on hijab_groups, hijab_players, hijab_sessions, hijab_answers to service_role;
+grant select on hijab_groups, hijab_players, hijab_sessions, hijab_answers to anon, authenticated;
 
 alter table hijab_groups enable row level security;
 alter table hijab_players enable row level security;
