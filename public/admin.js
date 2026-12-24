@@ -22,7 +22,7 @@
   }
 
   function loginView() {
-    app.innerHTML = `<section class="login panel"><h1>دخول المشرفة</h1><form id="login-form"><label>كلمة المرور</label><input id="password" type="password" required><p id="login-error" class="error"></p><button class="control" type="submit">دخول</button></form></section>`;
+    app.innerHTML = `<section class="login panel"><h1>دخول المشرفة</h1><form id="login-form"><label class="field"><span>كلمة المرور</span><input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required></label><p id="login-error" class="error"></p><button class="control" type="submit">دخول المشرفة</button></form></section>`;
     document.getElementById('login-form').onsubmit = null;
   }
 
