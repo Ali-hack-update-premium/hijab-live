@@ -22,8 +22,8 @@
   }
 
   function loginView() {
-    app.innerHTML = `<section class="login panel"><h1>دخول المشرفة</h1><form id="login-form"><label class="field"><span>كلمة المرور</span><input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required></label><p id="login-error" class="error"></p><button class="control" type="submit">دخول المشرفة</button></form></section>`;
-    document.getElementById('login-form').onsubmit = null;
+    app.innerHTML = `<section class="login panel"><h1>دخول المشرفة</h1><form id="login-form"><label class="field"><span>كلمة المرور</span><input id="password" type="password" autocomplete="current-password" placeholder="اكتبي كلمة المرور" required></label><p id="login-error" class="error"></p><button class="control" type="submit">دخول المشرفة</button></form></section>`;
+    document.getElementById('password').focus();
   }
 
   function setupView() {
@@ -135,13 +135,26 @@
 
   app.querySelector('#login-form').onsubmit = async (event) => {
     event.preventDefault();
-    const password = document.getElementById('password').value;
+    const password = document.getElementById('password').value.trim();
+    const button = app.querySelector('#login-form button');
+    const errorBox = document.getElementById('login-error');
+    if (!password) {
+      errorBox.textContent = 'اكتبي كلمة المرور';
+      document.getElementById('password').focus();
+      return;
+    }
+    button.disabled = true;
+    button.textContent = 'جارٍ التحقق...';
+    errorBox.textContent = '';
     try {
       await api('/api/hijab/admin/login', { method: 'POST', body: JSON.stringify({ password }) });
       session.password = password;
       setupView();
     } catch (error) {
-      document.getElementById('login-error').textContent = error.message;
+      errorBox.textContent = error.message || 'كلمة المرور غير صحيحة';
+      button.disabled = false;
+      button.textContent = 'دخول المشرفة';
+      document.getElementById('password').select();
     }
   };
 })();
